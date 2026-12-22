@@ -1,14 +1,16 @@
-name: Build APK
+name: Build and Release APK
 
 on:
   push:
-    branches: [ master, main ]
-  pull_request:
-    branches: [ master, main ]
-  workflow_dispatch:
+    tags:
+      - 'v*'
+  workflow_dispatch: # Кнопка ручного запуска во вкладке Actions
+
+permissions:
+  contents: write
 
 jobs:
-  build:
+  build-and-release:
     runs-on: ubuntu-latest
 
     steps:
@@ -36,11 +38,40 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Build Debug APK
-        run: ./gradlew assembleDebug
+      # Генерация ключа подписи прямо на сервере GitHub
+      - name: Generate Release Keystore
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          keytool -genkey -v \
+            -keystore app/release.keystore \
+            -alias "$KEY_ALIAS" \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass "$KEYSTORE_PASSWORD" \
+            -keypass "$KEY_PASSWORD" \
+            -dname "CN=MaterialFiles, OU=Dev, O=Custom, L=Unknown, S=Unknown, C=US"
 
-      - name: Upload Debug APK
+      - name: Build Release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew assembleRelease
+
+      # Сохраняем сгенерированный ключ в артефакты (чтобы не потерять для будущих обновлений)
+      - name: Backup Keystore Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MaterialFiles-debug
-          path: app/build/outputs/apk/debug/*.apk
+          name: DO-NOT-LOSE-release-keystore
+          path: app/release.keystore
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: app/build/outputs/apk/release/*.apk
