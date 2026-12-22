@@ -80,3 +80,47 @@ Thank you if you choose to include Material Files in your custom ROM! However si
 
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+
+# How to Set Up Termux for Material Files
+
+To make the **"Open in terminal"** button in the file manager work properly and open directly inside the selected folder, you need to configure **Termux** once. This will only take a couple of minutes.
+
+---
+
+## Step 1. Allow External Apps to Launch Termux
+
+By default, Termux protects itself from other apps: it blocks them from opening the terminal or running commands. We need to lift this restriction.
+
+1. Open the **Termux** app.
+2. Copy the three lines below, paste them into the terminal window, and press **Enter** on your keyboard:
+
+```bash
+mkdir -p ~/.termux
+echo "allow-external-apps = true" >> ~/.termux/termux.properties
+termux-reload-settings
+```
+
+**What these commands do:**
+* Create a hidden configuration folder for Termux;
+* Add a rule allowing third-party apps (including Material Files) to send commands to the terminal;
+* Apply the new settings immediately without restarting your phone.
+
+> **Important:** Make sure you installed Termux from **F-Droid** or **GitHub**. The Google Play version is outdated and does not support this feature.
+
+---
+
+## Step 2. Allow Termux to Display Over Other Apps
+
+On modern Android versions (Android 10 and newer), the system blocks background apps from popping up over another active app. To let the terminal window open smoothly when you tap the button in the file manager, you need to grant one system permission.
+
+1. Open your phone's **Settings**.
+2. Go to **Apps** (or *All apps*).
+3. Find and tap on **Termux** in the list.
+4. Scroll down and tap **Display over other apps** *(on some devices, this is called "Appear on top" or is located under the "Advanced" section)*.
+5. Toggle the switch to **Allow (On)**.
+
+---
+
+### Done!
+Now, whenever you tap **"Open in terminal"** inside Material Files, Termux will immediately open inside your chosen folder. *(Don't forget to also grant the "Run commands in Termux environment" permission in Material Files' own app settings).*
