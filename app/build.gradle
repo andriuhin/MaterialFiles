@@ -6,7 +6,7 @@
 apply plugin: 'com.android.application'
 apply plugin: 'kotlin-parcelize'
 
-apply from: '../signing.gradle'
+//apply from: '../signing.gradle'
 
 //#ifdef NONFREE
 buildscript {
@@ -45,6 +45,32 @@ android {
             cmake {
                 arguments '-DANDROID_STL=none'
             }
+    android {
+    namespace 'me.zhanghai.android.files'
+    // ... остальные настройки (compileSdk, defaultConfig и т.д.) ...
+
+    signingConfigs {
+        release {
+            def keystoreFile = file('release.keystore')
+            if (keystoreFile.exists()) {
+                storeFile keystoreFile
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+        }
+    }
+}
+
         }
     }
     buildFeatures {
