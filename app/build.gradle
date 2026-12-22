@@ -29,6 +29,7 @@ android {
     compileSdk = 37
     compileSdkMinor = 2
     ndkVersion '30.0.16248370'
+
     defaultConfig {
         applicationId 'me.zhanghai.android.files'
         minSdk 23
@@ -45,9 +46,8 @@ android {
             cmake {
                 arguments '-DANDROID_STL=none'
             }
-    android {
-    namespace 'me.zhanghai.android.files'
-    // ... остальные настройки (compileSdk, defaultConfig и т.д.) ...
+        }
+    }
 
     signingConfigs {
         release {
@@ -61,42 +61,35 @@ android {
         }
     }
 
-    buildTypes {
-        release {
-            minifyEnabled true
-            shrinkResources true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.release
-        }
-    }
-}
-
-        }
-    }
     buildFeatures {
         aidl true
         buildConfig true
         resValues true
         viewBinding true
     }
+
     androidResources {
         generateLocaleConfig true
     }
+
     compileOptions {
         coreLibraryDesugaringEnabled true
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
     }
+
     externalNativeBuild {
         cmake {
             path 'CMakeLists.txt'
         }
     }
+
     lint {
         // For "Invalid package reference in library; not included in Android: javax.security.sasl.
         // Referenced from org.apache.mina.proxy.ProxyAuthException."
         warning 'InvalidPackage', 'MissingTranslation'
     }
+
     buildTypes {
         release {
             minifyEnabled true
@@ -110,18 +103,20 @@ android {
 //#endif
         }
     }
+
     packagingOptions {
         jniLibs {
             useLegacyPackaging true
         }
         resources {
             excludes += [
-                    // https://github.com/kotlin/kotlinx.coroutines#avoiding-including-the-debug-infrastructure-in-the-resulting-apk
+                    // https://github.com
                     '/DebugProbesKt.bin',
                     '/META-INF/DEPENDENCIES',
             ]
         }
     }
+
     bundle {
         language {
             enableSplit = false
@@ -134,11 +129,12 @@ repositories {
         url 'https://jitpack.io'
     }
 }
+
 dependencies {
     // We need
-    // https://github.com/bitfireAT/dav4jvm/commit/c1bc14348831bcdb00f3a6eec4859b81c7dc3728 , but we
+    // https://github.com , but we
     // don't want
-    // https://github.com/bitfireAT/dav4jvm/commit/37c2bde745b166383efe108568506c8905723d91 .
+    // https://github.com .
     implementation('com.github.bitfireAT:dav4jvm:02fe1a95e6b86e323bec3784d7d2fe2d4081dde6') {
         exclude group: 'org.ogce', module: 'xpp3'
     }
@@ -179,9 +175,9 @@ dependencies {
     implementation 'com.drakeet.drawer:drawer:1.0.3'
     implementation 'com.h6ah4i.android.materialshadowninepatch:materialshadowninepatch:1.0.0'
     implementation 'com.h6ah4i.android.widget.advrecyclerview:advrecyclerview:1.0.0'
-    // SMBJ 0.12.0 broke anonymous authentication: https://github.com/hierynomus/smbj/issues/792 ,
+    // SMBJ 0.12.0 broke anonymous authentication: https://github.com ,
     // and it's still an issue in 0.14.0 according to
-    // https://github.com/hierynomus/smbj/issues/792#issuecomment-2548018378 .
+    // https://github.com .
     //noinspection NewerVersionAvailable
     implementation ('com.hierynomus:smbj:0.11.5') {
         // org.bouncycastle:bcprov-jdk15on uses bytecode version unsupported by Jetifier, so use
